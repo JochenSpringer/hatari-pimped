@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Convert the reconstructed printer font ROM dumps (fonts/rom/*.BIN) into the
-column major tables of pe_font (core/src/fonts/font_<id>.c).
+column major tables of pe_font (src/pe/src/fonts/font_<id>.c).
 
 Layouts of the dumps (256 glyphs, code = index):
   24xN   24 rows, N columns, row major, N/8 bytes per row, MSB = left column
@@ -17,7 +17,7 @@ every glyph is scaled vertically into the band its typographic class needs
 import collections, os, sys
 
 ROM = os.path.join(os.path.dirname(__file__), "..", "fonts", "rom")
-OUT = os.path.join(os.path.dirname(__file__), "..", "core", "src", "fonts")
+OUT = os.path.join(os.path.dirname(__file__), "..", "src", "fonts")
 
 # id, file, kind, params
 FONTS = [

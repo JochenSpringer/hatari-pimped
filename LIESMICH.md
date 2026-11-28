@@ -1,39 +1,47 @@
 # Hatari mit PDF-Drucker und PC-Tastaturbelegung – Überblick aller Versionen
 
-**Aktueller Stand: Version 2.7.36** (Update v36, Fenstertitel und About-Dialog: Hatari v2.7.36)
+**Aktueller Stand: Version 2.7.37** (Update v37, Fenstertitel und About-Dialog: Hatari v2.7.37)
 Basis: Hatari 2.6.1, Druckerengine 2.6.
+Repository: https://github.com/JochenSpringer/hatari-pimped, Branch `pimped`
+(Fork von https://github.com/hatari/hatari). Das frühere Repository `hatari-pdf` ist archiviert.
 
 Diese Datei enthält die Anmerkungen **aller bekannten Versionen**, neueste zuerst.
 Bei jeder neuen Version wird sie ergänzt und komplett ausgeliefert.
 Zählweise: Der Zähler x steigt mit jedem Update um 1; die Versionsnummer lautet **2.7.x**
-(Update v29 = 2.7.29, Update v30 = 2.7.30, Update v31 = 2.7.31, Update v32 = 2.7.32, Update v33 = 2.7.33, Update v34 = 2.7.34, Update v35 = 2.7.35, Update v36 = 2.7.36). Sie steht in `tools/VERSION` und erscheint im Fenstertitel,
+(Update v29 = 2.7.29, Update v30 = 2.7.30, … Update v36 = 2.7.36, Update v37 = 2.7.37).
+Sie steht seit 2.7.37 in `src/includes/version.h` (`PROG_NAME`) und erscheint im Fenstertitel,
 im About-Dialog und in `hatari --version` als „Hatari v2.7.x“.
-Die nächste Version ist **2.7.37** (Update v37). Dafür nur `tools/VERSION` ändern.
-(Die älteren Abschnitte unten behalten ihre damaligen Bezeichnungen 2.5 … 2.9.)
+Die nächste Version ist **2.7.38** (Update v38). Dafür in `src/includes/version.h` die Zeile
+`#define PROG_NAME "Hatari v2.7.37"` ändern.
+(Die älteren Abschnitte unten behalten ihre damaligen Bezeichnungen 2.5 … 2.9 und beschreiben
+den damaligen Bau über `tools/VERSION`, `patch_keymap.py` und `set_version.py`.)
 
 ---
 
 ## Aufbau des Repositorys
 
+Das Repository ist der vollständige Hatari-Quellbaum (Stand 2.6.1) mit allen Änderungen als
+einzelne, nachvollziehbare Commits im Branch `pimped`. Alle Änderungen gegenüber Hatari 2.6.1 zeigt
+`git diff v2.6.1 pimped` bzw. auf GitHub „Compare“ `v2.6.1...pimped`.
+
 ```
-.github/workflows/build.yml     Bauanleitung Windows (GitHub Actions, hatari.exe)
-.github/workflows/build-linux.yml  Bauanleitung Linux (GitHub Actions, hatari als 64-Bit-Linux-Programm)
-Atari-Treiber/                  Druckertreiber-Dateien für den Atari (NLQ401 D/INT, Star)
-doku/                           Dokumentation (Tastatur-PC-Layout.md, Bauen-Unix.md)
-fonts/src/                      Zeichensatzbild des NLQ401
-src/                            Quelltexte (werden über Hatari 2.6.1 kopiert)
-tools/                          Hilfsprogramme (pngfont.py, binfont.py, patch_keymap.py, set_version.py,
-                                VERSION, prn2pdf.c)
-build-unix.sh                   lokaler Bau unter OpenBSD/Linux/FreeBSD (siehe doku/Bauen-Unix.md)
-LIESMICH.md                     diese Datei
+.github/workflows/build.yml        Bau Windows (GitHub Actions: hatari.exe, prn2pdf.exe)
+.github/workflows/build-linux.yml  Bau Linux (GitHub Actions: hatari-linux64.tar.gz)
+Atari-Treiber/                     Druckertreiber-Dateien für den Atari (NLQ401 D/INT, Star)
+doku/                              Dokumentation (Tastatur-PC-Layout.md, Bauen-Unix.md)
+src/pe/                            Druckerengine (Treiber, Zeichensätze, PDF-Ausgabe)
+src/pe/tools/                      prn2pdf.c, pngfont.py, binfont.py
+src/pe/fonts/src/                  Zeichensatzbild des NLQ401
+src/printer.c, src/printer_*.c     Anbindung des PDF-Druckers, Druckgeräusch
+src/keymap_pc.c                    PC-Tastaturbelegung
+src/includes/version.h             Versionsnummer
+build-unix.sh                      lokaler Bau unter OpenBSD/Linux/FreeBSD (siehe doku/Bauen-Unix.md)
+LIESMICH.md                        diese Datei
 ```
 
-Update-Pakete enthalten nur geänderte Dateien im selben Aufbau; `build.yml` gehört
-nach `.github/workflows/`, alles andere in die Hauptebene neben `.github`.
-Schritt 3c im Bau prüft Dateien mit Prüfmarken und meldet fehlende oder verschobene.
-
-**Hinweis:** `tools/prn2pdf.c` (Schritt 8 des Baus) ist seit Version 2.7.31 im Gesamtpaket enthalten.
-Fehlt sie, entsteht keine `prn2pdf.exe`/`prn2pdf`, der Bau läuft aber durch.
+Alle übrigen Dateien sind die unveränderten Quellen von Hatari 2.6.1.
+Gebaut wird wie bei Hatari üblich mit CMake (`cmake -S . -B build && make -C build`);
+`prn2pdf` wird von den Workflows und von `build-unix.sh` zusätzlich gebaut.
 
 ---
 
@@ -137,6 +145,35 @@ Vor dem Start von hatari.exe in der Eingabeaufforderung `set HATARI_PCKEYS_DEBUG
 setzen und Hatari mit `hatari.exe --log-file pckeys.log` starten. Für jede Taste steht dann in
 `pckeys.log` (Zeilen „PCKEYS: …“), ob sie ankommt und was daraus wird. Beim Bau zeigt Schritt 5a
 zusätzlich im Protokoll, an welchen Stellen Hatari AltGr und Tasten behandelt.
+
+---
+
+## Version 2.7.37 – Update v37: Umzug in den Hatari-Fork „hatari-pimped“
+
+**Neu**
+- Alle Änderungen stehen jetzt direkt in den Hatari-Quellen, im Fork
+  `JochenSpringer/hatari-pimped`, Branch `pimped` (Standardbranch), aufgebaut auf dem Tag `v2.6.1`
+  von Hatari. Jede Änderung ist ein eigener Commit: Druckerengine, PDF-Drucker, PC-Tastaturbelegung,
+  Version, Doku, Workflows, Unix-Bau. Der Branch `main` bleibt ein Abbild des Originals.
+- Der Bau lädt kein Hatari 2.6.1 mehr, kopiert nichts mehr ein und patcht nichts mehr:
+  `tools/patch_keymap.py`, `tools/set_version.py`, `tools/VERSION` und die Prüfschritte 3/3b/3c
+  der Workflows entfallen. Die Versionsnummer steht in `src/includes/version.h`.
+- Workflows `build.yml` (Windows) und `build-linux.yml` (Linux) bauen direkt aus dem Quellbaum,
+  auch bei Pull Requests. Ergebnis wie bisher: Artefakte `hatari-win64` und `hatari-linux64`.
+- `build-unix.sh` baut direkt im Quellbaum (`git clone` / `git pull`, dann `sh build-unix.sh`).
+- Hilfsprogramme `prn2pdf.c`, `pngfont.py`, `binfont.py` und das NLQ401-Zeichensatzbild liegen bei der
+  Druckerengine unter `src/pe/`; die Ausgabepfade von `pngfont.py`/`binfont.py` zeigen jetzt auf
+  `src/pe/src/fonts`.
+- Programmcode unverändert gegenüber 2.7.36. Version: Hatari v2.7.37.
+
+**Geänderte Dateien:** `src/includes/version.h`, `src/includes/keymap_pc_cfg.h` (nur Kommentar),
+`src/pe/tools/pngfont.py`, `src/pe/tools/binfont.py`, `.github/workflows/build.yml`,
+`.github/workflows/build-linux.yml`, `build-unix.sh`, `doku/Bauen-Unix.md`,
+`doku/Tastatur-PC-Layout.md`, `.gitignore`, `LIESMICH.md`.
+**Entfallen:** `tools/patch_keymap.py`, `tools/set_version.py`, `tools/VERSION`, `build.yml` (Kopie im Hauptordner).
+
+**Geprüft:** Windows- und Linux-Build über GitHub Actions im Fork; der Quellstand 2.7.36 im Fork
+ist identisch mit dem, was die alten Workflows aus `hatari-pdf` gebaut haben.
 
 ---
 

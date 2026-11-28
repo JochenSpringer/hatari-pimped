@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Read the dot matrix charts of the Schneider NLQ401 (fonts/src/NLQ401_Charset.png)
-and turn them into pe_font tables (core/src/fonts/font_nlq401_*.c).
+Read the dot matrix charts of the Schneider NLQ401 (src/pe/fonts/src/NLQ401_Charset.png)
+and turn them into pe_font tables (src/pe/src/fonts/font_nlq401_*.c).
 
 The chart holds two blocks of 16 characters per line, cell 55.14 px = 1/10":
   top block    NLQ pass 1+2 (dot pitch 4.14 px horizontally, 2.96 px vertically)
@@ -19,7 +19,7 @@ from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PNG = os.path.join(HERE, "..", "fonts", "src", "NLQ401_Charset.png")
-OUT = os.path.join(HERE, "..", "core", "src", "fonts")
+OUT = os.path.join(HERE, "..", "src", "fonts")
 
 CELL = 55.14
 X0 = -1.1

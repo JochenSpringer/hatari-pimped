@@ -137,7 +137,9 @@ zusätzlich im Protokoll, an welchen Stellen Hatari AltGr und Tasten behandelt.
 ### Technik
 
 * `src/keymap_pc.c`, `src/includes/keymap_pc.h`: eigentliche Funktion
-* `tools/patch_keymap.py` (Bauschritt 5a): hängt `KeymapPc_KeyDown/Up` an den Anfang von
-  `Keymap_KeyDown/Up` (keymap.c), `KeymapPc_ShortcutModifier` an den Anfang von
-  `ShortCut_CheckKeys` (shortcut.c), ergänzt `configuration.h/.c` und `src/CMakeLists.txt`
-  und schreibt `src/includes/keymap_pc_cfg.h`.
+* Einhängestellen in den Hatari-Quellen: `KeymapPc_KeyDown/Up` am Anfang von
+  `Keymap_KeyDown/Up` (keymap.c), `KeymapPc_ShortcutModifier` am Anfang von
+  `ShortCut_CheckKeys` (shortcut.c), Einstellungen in `configuration.h/.c`, Kontrollkästchen in
+  `gui-sdl/dlgKeyboard.c`, Quelldatei in `src/CMakeLists.txt`, Fähigkeiten in
+  `src/includes/keymap_pc_cfg.h`. Bis 2.7.36 setzte `tools/patch_keymap.py` diese Stellen beim Bau ein;
+  seit 2.7.37 stehen sie direkt in den Quellen (Repository hatari-pimped).
