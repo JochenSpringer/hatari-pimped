@@ -44,3 +44,7 @@ Debug/*
 .cproject
 .project
 .settings/
+
+# hATARI: lokaler Bau mit build-unix.sh
+/build-unix/
+/dist/
