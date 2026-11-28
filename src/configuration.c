@@ -520,6 +520,14 @@ static const struct Config_Tag configs_Printer[] =
 {
 	{ "bEnablePrinting", Bool_Tag, &ConfigureParams.Printer.bEnablePrinting },
 	{ "szPrintToFileName", String_Tag, ConfigureParams.Printer.szPrintToFileName },
+	{ "bPrintToFile", Bool_Tag, &ConfigureParams.Printer.bPrintToFile },
+	{ "bPrintToPdf", Bool_Tag, &ConfigureParams.Printer.bPrintToPdf },
+	{ "szPrinterModel", String_Tag, ConfigureParams.Printer.szPrinterModel },
+	{ "nPaperType", Int_Tag, &ConfigureParams.Printer.nPaperType },
+	{ "bPrinterSound", Bool_Tag, &ConfigureParams.Printer.bPrinterSound },
+	{ "bPrinterAlert", Bool_Tag, &ConfigureParams.Printer.bPrinterAlert },
+	{ "nPdfIdleSeconds", Int_Tag, &ConfigureParams.Printer.nPdfIdleSeconds },
+	{ "szPdfFileName", String_Tag, ConfigureParams.Printer.szPdfFileName },
 	{ NULL , Error_Tag, NULL }
 };
 
@@ -765,6 +773,16 @@ void Configuration_SetDefault(void)
 	File_MakePathBuf(ConfigureParams.Printer.szPrintToFileName,
 	                 sizeof(ConfigureParams.Printer.szPrintToFileName),
 	                 psHomeDir, "hatari", "prn");
+	ConfigureParams.Printer.bPrintToFile = true;
+	ConfigureParams.Printer.bPrintToPdf = false;
+	strcpy(ConfigureParams.Printer.szPrinterModel, "p6");
+	ConfigureParams.Printer.bPrinterSound = true;
+	ConfigureParams.Printer.bPrinterAlert = true;
+	ConfigureParams.Printer.nPdfIdleSeconds = 30;
+	ConfigureParams.Printer.nPaperType = 0;   /* 0 = A4, 1 = fanfold */
+	File_MakePathBuf(ConfigureParams.Printer.szPdfFileName,
+	                 sizeof(ConfigureParams.Printer.szPdfFileName),
+	                 psHomeDir, "hatari", "pdf");
 
 	/* Set defaults for MFP RS232 (ST/MegaST/STE/MegaSTE/TT) */
 	ConfigureParams.RS232.bEnableRS232 = false;
@@ -1042,6 +1060,7 @@ void Configuration_Apply(bool bReset)
 	File_MakeAbsoluteSpecialName(ConfigureParams.Midi.sMidiInFileName);
 	File_MakeAbsoluteSpecialName(ConfigureParams.Midi.sMidiOutFileName);
 	File_MakeAbsoluteSpecialName(ConfigureParams.Printer.szPrintToFileName);
+	File_MakeAbsoluteSpecialName(ConfigureParams.Printer.szPdfFileName);
 
 	/* Enable/disable floppy drives */
 	FDC_Drive_Set_Enable ( 0 , ConfigureParams.DiskImage.EnableDriveA );

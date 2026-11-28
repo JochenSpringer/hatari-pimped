@@ -6,7 +6,7 @@ set(SOURCES
 	floppy_ipf.c floppy_stx.c gemdos.c hdc.c ide.c ikbd.c
 	ioMem.c ioMemTabST.c ioMemTabSTE.c ioMemTabTT.c ioMemTabFalcon.c joy.c
 	keymap.c m68000.c main.c midi.c memorySnapShot.c mfp.c nf_scsidrv.c
-	ncr5380.c paths.c  psg.c printer.c resolution.c rs232.c reset.c rtc.c
+	ncr5380.c paths.c  psg.c printer.c printer_pdf.c printer_sound.c printer_sound_data.c resolution.c rs232.c reset.c rtc.c
 	scandir.c scc.c scu_vme.c stMemory.c screen.c screenConvert.c screenSnapShot.c
 	shortcut.c sound.c spec512.c statusbar.c str.c tos.c utils.c
 	vdi.c inffile.c video.c wavFormat.c xbios.c ymFormat.c lilo.c)
@@ -52,7 +52,7 @@ if(WIN32)
 endif(WIN32)
 
 include_directories(includes debug falcon
-		    ${CMAKE_BINARY_DIR} ${SDL2_INCLUDE_DIRS} cpu)
+		    ${CMAKE_BINARY_DIR} ${SDL2_INCLUDE_DIRS} cpu pe/include)
 
 if(ZLIB_FOUND)
 	include_directories(${ZLIB_INCLUDE_DIR})
@@ -88,6 +88,7 @@ add_subdirectory(debug)
 add_subdirectory(falcon)
 add_subdirectory(gui-sdl)
 add_subdirectory(cpu)
+add_subdirectory(pe)
 
 # When building for macOS, add specific sources
 if(ENABLE_OSX_BUNDLE)
@@ -221,7 +222,7 @@ if(SDL2_OTHER_CFLAGS)
 	# message(STATUS "Additional CFLAGS of SDL: ${SDL2_OTHER_CFLAGS}")
 endif(SDL2_OTHER_CFLAGS)
 
-target_link_libraries(${APP_NAME} Falcon UaeCpu GuiSdl Floppy Debug ${SDL2_LIBRARIES})
+target_link_libraries(${APP_NAME} Falcon UaeCpu GuiSdl Floppy Debug Pe ${SDL2_LIBRARIES})
 
 if(Math_FOUND AND NOT APPLE)
 	target_link_libraries(${APP_NAME} ${MATH_LIBRARY})
