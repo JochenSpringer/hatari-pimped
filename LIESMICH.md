@@ -22,7 +22,8 @@ den damaligen Bau über `tools/VERSION`, `patch_keymap.py` und `set_version.py`.
 
 Das Repository ist der vollständige Hatari-Quellbaum (Stand 2.6.1) mit allen Änderungen als
 einzelne, nachvollziehbare Commits im Branch `pimped`. Alle Änderungen gegenüber Hatari 2.6.1 zeigt
-`git diff v2.6.1 pimped` bzw. auf GitHub „Compare“ `v2.6.1...pimped`.
+`git diff hatari-2.6.1 pimped` bzw. auf GitHub „Compare“ `hatari-2.6.1...pimped`
+(der Branch `hatari-2.6.1` zeigt auf den unveränderten Release-Stand v2.6.1 des Originals).
 
 ```
 .github/workflows/build.yml        Bau Windows (GitHub Actions: hatari.exe, prn2pdf.exe)
@@ -152,8 +153,8 @@ zusätzlich im Protokoll, an welchen Stellen Hatari AltGr und Tasten behandelt.
 
 **Neu**
 - Alle Änderungen stehen jetzt direkt in den Hatari-Quellen, im Fork
-  `JochenSpringer/hatari-pimped`, Branch `pimped` (Standardbranch), aufgebaut auf dem Tag `v2.6.1`
-  von Hatari. Jede Änderung ist ein eigener Commit: Druckerengine, PDF-Drucker, PC-Tastaturbelegung,
+  `JochenSpringer/hatari-pimped`, Branch `pimped` (Standardbranch), aufgebaut auf dem Release
+  v2.6.1 von Hatari (im Fork als Branch `hatari-2.6.1`). Jede Änderung ist ein eigener Commit: Druckerengine, PDF-Drucker, PC-Tastaturbelegung,
   Version, Doku, Workflows, Unix-Bau. Der Branch `main` bleibt ein Abbild des Originals.
 - Der Bau lädt kein Hatari 2.6.1 mehr, kopiert nichts mehr ein und patcht nichts mehr:
   `tools/patch_keymap.py`, `tools/set_version.py`, `tools/VERSION` und die Prüfschritte 3/3b/3c
