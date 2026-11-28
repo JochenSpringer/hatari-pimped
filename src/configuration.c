@@ -254,6 +254,9 @@ static const struct Config_Tag configs_Keyboard[] =
 	{ "nKbdLayout", Int_Tag, &ConfigureParams.Keyboard.nKbdLayout },
 	{ "nLanguage", Int_Tag, &ConfigureParams.Keyboard.nLanguage },
 	{ "szMappingFileName", String_Tag, ConfigureParams.Keyboard.szMappingFileName },
+	{ "bPcLayoutMapping", Bool_Tag, &ConfigureParams.Keyboard.bPcLayoutMapping },
+	{ "nPcLayoutSource", Int_Tag, &ConfigureParams.Keyboard.nPcLayoutSource },
+	{ "bAtariNavKeys", Bool_Tag, &ConfigureParams.Keyboard.bAtariNavKeys },
 	{ NULL , Error_Tag, NULL }
 };
 
@@ -728,6 +731,9 @@ void Configuration_SetDefault(void)
 	ConfigureParams.Keyboard.nKbdLayout = TOS_LANG_UNKNOWN;
 	ConfigureParams.Keyboard.nLanguage = TOS_LANG_UNKNOWN;
 	strcpy(ConfigureParams.Keyboard.szMappingFileName, "");
+	ConfigureParams.Keyboard.bPcLayoutMapping = false;
+	ConfigureParams.Keyboard.nPcLayoutSource = 0;
+	ConfigureParams.Keyboard.bAtariNavKeys = true;
 
 	/* Set defaults for Shortcuts */
 	ConfigureParams.Shortcut.withoutModifier[SHORTCUT_OPTIONS] = SDLK_F12;

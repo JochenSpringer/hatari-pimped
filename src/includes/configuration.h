@@ -111,6 +111,9 @@ typedef struct
   int nKbdLayout;
   int nLanguage;
   char szMappingFileName[FILENAME_MAX];
+  bool bPcLayoutMapping;   /* PC-Tastaturbelegung (hATARI 2.7.2.7) */
+  int nPcLayoutSource;     /* 0 = Betriebssystem (Windows) bzw. Deutsch, 1 = Deutsch fest */
+  bool bAtariNavKeys;      /* Pos1/Bild hoch/Bild runter = Clr Home/Help/Undo (PC-Belegung aus) */
 } CNF_KEYBOARD;
 
 

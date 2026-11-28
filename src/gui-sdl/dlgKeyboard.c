@@ -29,7 +29,9 @@ const char DlgKeyboard_fileid[] = "Hatari dlgKeyboard.c";
 #define DLGKEY_SCNOMODVAL 20
 #define DLGKEY_SCNOMODDEF 21
 #define DLGKEY_KEYREPEAT 22
-#define DLGKEY_EXIT      23
+#define DLGKEY_PCLAYOUT  23
+#define DLGKEY_NAVKEYS   24
+#define DLGKEY_EXIT      25
 
 static char sc_modval[16];
 static char sc_nomodval[16];
@@ -37,7 +39,7 @@ static char sc_nomodval[16];
 /* The keyboard dialog: */
 static SGOBJ keyboarddlg[] =
 {
-	{ SGBOX, 0, 0, 0,0, 46,24, NULL },
+	{ SGBOX, 0, 0, 0,0, 46,28, NULL },
 	{ SGTEXT, 0, 0, 16,1, 14,1, "Keyboard setup" },
 
 	{ SGBOX, 0, 0, 1,3, 44,7, NULL },
@@ -63,7 +65,10 @@ static SGOBJ keyboarddlg[] =
 	{ SGBUTTON, 0, 0, 36,17, 8,1, "D_efine" },
 
 	{ SGCHECKBOX, 0, 0,  2,20, 41,1, "Use key _repeat in fast forward mode" },
-	{ SGBUTTON, SG_DEFAULT, 0, 13,22, 20,1, "Back to main menu" },
+	{ SGCHECKBOX, 0, 0,  2,22, 41,1, "PC keyboard layout (Scroll Lock key)" },
+	{ SGCHECKBOX, 0, 0,  2,23, 41,1, "Home/PgUp/PgDn = Clr Home/Help/Undo" },
+
+	{ SGBUTTON, SG_DEFAULT, 0, 13,26, 20,1, "Back to main menu" },
 	{ SGSTOP, 0, 0, 0,0, 0,0, NULL }
 };
 
@@ -239,6 +244,15 @@ void Dialog_KeyboardDlg(void)
 	else
 		keyboarddlg[DLGKEY_KEYREPEAT].state &= ~SG_SELECTED;
 
+	if (ConfigureParams.Keyboard.bPcLayoutMapping)
+		keyboarddlg[DLGKEY_PCLAYOUT].state |= SG_SELECTED;
+	else
+		keyboarddlg[DLGKEY_PCLAYOUT].state &= ~SG_SELECTED;
+	if (ConfigureParams.Keyboard.bAtariNavKeys)
+		keyboarddlg[DLGKEY_NAVKEYS].state |= SG_SELECTED;
+	else
+		keyboarddlg[DLGKEY_NAVKEYS].state &= ~SG_SELECTED;
+
 	/* Show the dialog: */
 	do
 	{
@@ -289,4 +303,6 @@ void Dialog_KeyboardDlg(void)
 		ConfigureParams.Keyboard.nKeymapType = KEYMAP_SCANCODE;
 
 	ConfigureParams.Keyboard.bFastForwardKeyRepeat = (keyboarddlg[DLGKEY_KEYREPEAT].state & SG_SELECTED);
+	ConfigureParams.Keyboard.bPcLayoutMapping = (keyboarddlg[DLGKEY_PCLAYOUT].state & SG_SELECTED) != 0;
+	ConfigureParams.Keyboard.bAtariNavKeys = (keyboarddlg[DLGKEY_NAVKEYS].state & SG_SELECTED) != 0;
 }

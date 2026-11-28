@@ -28,6 +28,7 @@ const char ShortCut_fileid[] = "Hatari shortcut.c";
 #include "sdlgui.h"
 #include "avi_record.h"
 #include "statusbar.h"
+#include "keymap_pc.h"
 
 static SHORTCUTKEYIDX ShortCutKey = SHORTCUT_NONE;  /* current shortcut key */
 
@@ -440,6 +441,8 @@ static SHORTCUTKEYIDX ShortCut_CheckKey(int symkey, int *keys)
  */
 bool ShortCut_CheckKeys(int modkey, int symkey, bool press)
 {
+	modkey = KeymapPc_ShortcutModifier(modkey);
+
 	SHORTCUTKEYIDX key;
 
 	if (symkey == SDLK_UNKNOWN)

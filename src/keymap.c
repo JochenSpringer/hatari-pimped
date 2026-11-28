@@ -15,6 +15,7 @@ const char Keymap_fileid[] = "Hatari keymap.c";
 #include <ctype.h>
 #include "main.h"
 #include "keymap.h"
+#include "keymap_pc.h"
 #include "configuration.h"
 #include "file.h"
 #include "ikbd.h"
@@ -855,6 +856,9 @@ static bool IsKeyTranslatable(SDL_Keycode symkey)
  */
 void Keymap_KeyDown(const SDL_Keysym *sdlkey)
 {
+	if (KeymapPc_KeyDown(sdlkey))
+		return;
+
 	uint8_t STScanCode;
 	int symkey = sdlkey->sym;
 	int modkey = sdlkey->mod;
@@ -894,6 +898,9 @@ void Keymap_KeyDown(const SDL_Keysym *sdlkey)
  */
 void Keymap_KeyUp(const SDL_Keysym *sdlkey)
 {
+	if (KeymapPc_KeyUp(sdlkey))
+		return;
+
 	uint8_t STScanCode;
 	int symkey = sdlkey->sym;
 	int modkey = sdlkey->mod;
