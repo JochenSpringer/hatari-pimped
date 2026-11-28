@@ -1,0 +1,83 @@
+name: Windows-Build
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  win64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: 1 - Quellen holen
+        uses: actions/checkout@v4
+
+      - name: 2 - Werkzeuge installieren
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          release: false
+          install: >-
+            make
+            mingw-w64-x86_64-cmake mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-SDL2 mingw-w64-x86_64-sdl3 mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-libpng
+
+      - name: 3 - Konfigurieren (cmake)
+        run: |
+          gcc --version | head -1
+          cmake --version | head -1
+          cmake -S . -B build -G "MSYS Makefiles" -DCMAKE_BUILD_TYPE=Release
+
+      - name: 4 - Bauen (make)
+        run: |
+          set -o pipefail
+          make -C build -j4 2>&1 | tee build/make.log
+          test -f build/src/hatari.exe
+
+      - name: 5 - prn2pdf.exe bauen
+        run: |
+          mkdir -p dist
+          gcc -std=gnu99 -O2 -s -DPE_HAVE_ZLIB \
+            -Isrc/pe/include -Isrc/pe/src -Isrc/pe/src/drivers \
+            src/pe/src/*.c src/pe/src/drivers/*.c src/pe/src/fonts/*.c \
+            src/pe/tools/prn2pdf.c -lz -static -o dist/prn2pdf.exe
+
+      - name: 6 - Auslieferungsordner packen
+        run: |
+          cp build/src/hatari.exe dist/
+          cp gpl.txt readme.txt LIESMICH.md dist/
+          cp -r doc dist/doc
+          cp -r doku dist/doku
+          cp -r Atari-Treiber dist/Atari-Treiber
+          ldd dist/hatari.exe | awk '/\/mingw64\// {print $3}' | sort -u | while read -r dll; do cp -v "$dll" dist/; done
+          # SDL2.dll von MSYS2 ist "sdl2-compat": laedt SDL3.dll erst zur Laufzeit (fuer ldd unsichtbar)
+          if [ -f /mingw64/bin/SDL3.dll ]; then
+            cp -v /mingw64/bin/SDL3.dll dist/
+            ldd dist/SDL3.dll | awk '/\/mingw64\// {print $3}' | sort -u | while read -r dll; do [ -f "dist/$(basename "$dll")" ] || cp -v "$dll" dist/; done
+          fi
+          if grep -qa "SDL3.dll" dist/SDL2.dll 2>/dev/null && [ ! -f dist/SDL3.dll ]; then
+            echo "FEHLER: SDL2.dll braucht SDL3.dll, die fehlt (Paket mingw-w64-x86_64-sdl3)"; exit 1
+          fi
+          ls -la dist
+
+      - name: 7 - Ergebnis bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: hatari-win64
+          path: dist/
+
+      - name: Bei Fehler - Protokoll bereitstellen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fehlerprotokoll
+          path: |
+            build/make.log
+            build/CMakeFiles/CMakeError.log
+            build/CMakeFiles/CMakeOutput.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore

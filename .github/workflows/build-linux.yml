@@ -1,0 +1,67 @@
+name: Linux-Build
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  linux64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1 - Quellen holen
+        uses: actions/checkout@v4
+
+      - name: 2 - Werkzeuge installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config \
+            libsdl2-dev zlib1g-dev libpng-dev libreadline-dev
+
+      - name: 3 - Konfigurieren (cmake)
+        run: |
+          gcc --version | head -1
+          cmake --version | head -1
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: 4 - Bauen (make)
+        run: |
+          set -o pipefail
+          make -C build -j"$(nproc)" 2>&1 | tee build/make.log
+          test -f build/src/hatari
+
+      - name: 5 - prn2pdf bauen
+        run: |
+          mkdir -p dist
+          gcc -std=gnu99 -O2 -s -DPE_HAVE_ZLIB \
+            -Isrc/pe/include -Isrc/pe/src -Isrc/pe/src/drivers \
+            src/pe/src/*.c src/pe/src/drivers/*.c src/pe/src/fonts/*.c \
+            src/pe/tools/prn2pdf.c -lz -lm -o dist/prn2pdf
+
+      - name: 6 - Auslieferungsordner packen
+        run: |
+          cmake --install build --prefix "$PWD/dist/hatari-linux"
+          mv dist/prn2pdf dist/hatari-linux/bin/
+          cp gpl.txt readme.txt LIESMICH.md dist/hatari-linux/
+          cp -r doku dist/hatari-linux/doku
+          cp -r Atari-Treiber dist/hatari-linux/Atari-Treiber
+          dist/hatari-linux/bin/hatari --version | head -1 || true
+          tar -C dist -czf dist/hatari-linux64.tar.gz hatari-linux
+          ls -la dist dist/hatari-linux/bin
+
+      - name: 7 - Ergebnis bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: hatari-linux64
+          path: dist/hatari-linux64.tar.gz
+
+      - name: Bei Fehler - Protokoll bereitstellen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fehlerprotokoll-linux
+          path: |
+            build/make.log
+            build/CMakeFiles/CMakeError.log
+            build/CMakeFiles/CMakeOutput.log
+            build/CMakeFiles/CMakeConfigureLog.yaml
+          if-no-files-found: ignore
